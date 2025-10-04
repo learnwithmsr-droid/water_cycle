@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Water Cycle – Grade 3 Interactive Lesson</title>
+<style>
+:root{
+  --bg:#e7f4ff; --ink:#0b2a4a; --accent:#4aa9ff; --accent2:#ffd34d;
+  --ok:#27c93f; --bad:#ff5c5c; --card:#fff; --shadow:0 10px 25px rgba(0,0,0,.1);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:linear-gradient(180deg,#cfeaff 0%, var(--bg) 30%, #f7fbff 100%);}
+header{padding:24px 16px;text-align:center}
+.app{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+h1{margin:.2em 0;font-size:clamp(28px,5vw,44px);color:#064c9b}
+h2{margin:.2em 0 .6em;font-size:clamp(22px,3.6vw,30px)}
+p{line-height:1.5}
+button{background:var(--accent);color:#fff;border:none;padding:14px 18px;border-radius:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+button.secondary{background:#e8f3ff;color:#064c9b}
+button:disabled{opacity:.6;cursor:not-allowed}
+.row{display:grid;gap:16px}
+@media(min-width:720px){.row{grid-template-columns:1fr 1fr}}
+.center{text-align:center}
+.hide{display:none}
+input[type=text]{width:100%;padding:12px 14px;border:2px solid #bfe1ff;border-radius:12px;font-size:18px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#eef7ff;padding:8px 12px;border-radius:999px;margin:6px 8px 6px 0}
+.progress{display:flex;gap:8px;justify-content:center;margin:14px 0 8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#bfe1ff}
+.dot.active{background:#4aa9ff}
+
+.cycle-img{width:100%;border-radius:16px;box-shadow:var(--shadow);background:#d7ecff}
+.dragwrap{position:relative;width:100%;max-width:900px;margin:0 auto}
+.dropzone{position:absolute;z-index:3;border:2px dashed #7fbfff;background:rgba(255,255,255,.92);
+  padding:6px;border-radius:10px;width:min(34%,280px);min-height:42px;display:flex;
+  align-items:center;justify-content:center;text-align:center;font-weight:700;transition:.15s}
+.dropzone.filled{border-color:var(--ok);background:#ecfff3}
+.dropzone.hover{transform:scale(1.02)}
+.z-top{top:18%;left:33%}
+.z-left{top:50%;left:6%}
+.z-right{top:45%;right:6%}
+.z-bottom{bottom:6%;left:30%}
+.z-evapR{bottom:16%;right:8%;width:min(30%,240px)}
+.bank{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tag{user-select:none;padding:10px 12px;background:#fff;border:2px solid #bfe1ff;border-radius:12px;font-weight:700;cursor:grab}
+.tag:active{cursor:grabbing}
+
+.q{margin-bottom:16px}
+.choices{display:grid;gap:10px;margin-top:8px}
+.choice{border:2px solid #dfefff;padding:12px;border-radius:12px;background:#f7fbff;cursor:pointer}
+.choice.correct{background:#eafff0;border-color:var(--ok)}
+.choice.wrong{background:#fff0f0;border-color:var(--bad)}
+.hint{font-size:14px;color:#6b7280;margin-top:6px}
+
+textarea{width:100%;min-height:120px;padding:12px;border:2px solid #bfe1ff;border-radius:12px;font-size:16px}
+.certificate{border:6px solid #8cc8ff;border-radius:18px;padding:24px;background:#fff;text-align:center;box-shadow:var(--shadow)}
+.certificate h3{font-size:28px;margin:0 0 8px}
+.certificate .name{font-size:26px;color:#064c9b;font-weight:800}
+.scoretag{display:inline-block;background:#ecf8ff;border:2px solid #a6dbff;border-radius:999px;padding:8px 14px;margin-top:8px}
+
+.float{position:fixed;top:120vh;left:var(--x);font-size:clamp(24px,6vw,40px);opacity:.75;pointer-events:none;animation:rise var(--dur) linear infinite}
+@keyframes rise{from{transform:translateY(0)} to{transform:translateY(-130vh)}}
+@media print{body{background:#fff}.hide-on-print{display:none!important}.certificate{box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="hide-on-print">
+  <div class="app">
+    <div class="pill">💧 Water Cycle • Grade 3</div>
+    <div class="progress" id="progress"></div>
+  </div>
+</header>
+
+<main class="app">
+  <!-- Welcome -->
+  <section class="card" id="welcome">
+    <h1>Welcome to the Water Cycle!</h1>
+    <p>Type your name and press <strong>Start</strong>. Learn, play, and earn a certificate.</p>
+    <div class="row">
+      <div>
+        <label for="studentName"><strong>Your name</strong></label>
+        <input id="studentName" type="text" placeholder="e.g., Sara"/>
+        <button id="startBtn" class="next">Start Lesson ▶</button>
+      </div>
+      <div class="center">
+        <img class="cycle-img" alt="Water cycle cartoon"
+             src="/mnt/data/Blue Modern Illustrative Water Cycle Instagram Post.png"
+             onerror="this.src='data:image/svg+xml;utf8,\
+<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'800\\' height=\\'600\\'>\
+<defs><linearGradient id=\\'g\\' x1=\\'0\\' y1=\\'0\\' x2=\\'0\\' y2=\\'1\\'>\
+<stop offset=\\'0%\\' stop-color=\\'%23cfeaff\\'/><stop offset=\\'100%\\' stop-color=\\'%23e7f4ff\\'/>\
+</linearGradient></defs>\
+<rect fill=\\'url(%23g)\\' width=\\'100%\\' height=\\'100%\\'/>\
+<text x=\\'50%\\' y=\\'20%\\' font-family=\\'Arial\\' font-weight=\\'700\\' font-size=\\'42\\' text-anchor=\\'middle\\' fill=\\'%23064c9b\\'>The Water Cycle</text>\
+<g fill=\\'%23064c9b\\' font-size=\\'20\\' font-family=\\'Arial\\'>\
+<text x=\\'80\\' y=\\'250\\'>☁ Condensation</text>\
+<text x=\\'580\\' y=\\'250\\'>☀ Sun/Heat</text>\
+<text x=\\'120\\' y=\\'520\\'>💧💧 Evaporation</text>\
+<text x=\\'330\\' y=\\'560\\'>🌊 Collection</text>\
+</g></svg>'"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- Concepts -->
+  <section class="screen card hide" id="concepts">
+    <h2>Section 1: Key Concepts</h2>
+    <p>Learn the words we’ll use:</p>
+    <div class="row">
+      <div><p>☀️ <strong>Sun / Heat</strong><br/>The sun warms oceans and lakes.</p></div>
+      <div><p>💨 <strong>Evaporation</strong><br/>Warm water turns to gas and rises.</p></div>
+      <div><p>☁️ <strong>Condensation</strong><br/>Water vapor cools and forms clouds.</p></div>
+      <div><p>🌧️ <strong>Precipitation</strong><br/>Water falls as rain or snow.</p></div>
+      <div><p>🌊 <strong>Collection</strong><br/>Water gathers in oceans and lakes.</p></div>
+    </div>
+    <div class="center"><button class="next" data-next="quiz">Try the Quiz ▶</button></div>
+  </section>
+
+  <!-- Quiz -->
+  <section class="screen card hide" id="quiz">
+    <h2>Section 2: Quick Quiz</h2>
+    <div id="quizBox"></div>
+    <div class="center"><button class="next" data-next="drag">Next: Drag & Drop ▶</button></div>
+  </section>
+
+  <!-- Drag & Drop -->
+  <section class="screen card hide" id="drag">
+    <h2>Section 3: Drag & Drop – Label the Water Cycle</h2>
+    <p>Drag each label to the correct place on the picture.</p>
+    <div class="dragwrap">
+      <img class="cycle-img" alt="Water Cycle Diagram"
+           src="/mnt/data/Blue Modern Illustrative Water Cycle Instagram Post.png"
+           onerror="this.style.background='linear-gradient(#cfeaff,#e7f4ff)';this.style.minHeight='320px'"/>
+      <!-- Five zones -->
+      <div class="dropzone z-top" data-accept="Condensation">Drop here</div>
+      <div class="dropzone z-left" data-accept="Precipitation">Drop here</div>
+      <div class="dropzone z-right" data-accept="Sun/Heat">Drop here</div>
+      <div class="dropzone z-bottom" data-accept="Collection">Drop here</div>
+      <div class="dropzone z-evapR" data-accept="Evaporation">Drop here</div>
+    </div>
+    <div class="bank" id="bank"></div>
+    <div class="center" style="margin-top:8px">
+      <button id="resetDrag" class="secondary">Reset Labels</button>
+    </div>
+    <div class="center"><button class="next" data-next="reflect">Continue ▶</button></div>
+  </section>
+
+  <!-- Reflection -->
+  <section class="screen card hide" id="reflect">
+    <h2>Section 4: Reflection</h2>
+    <p><strong>Creative prompt:</strong> Imagine you are a tiny water drop. Describe your trip through the water cycle in 3–5 sentences.</p>
+    <textarea id="reflection" placeholder="I began in the ocean..."></textarea>
+    <div class="center"><button class="next" data-next="final" id="finishBtn">Finish ▶</button></div>
+  </section>
+
+  <!-- Final -->
+  <section class="screen card hide" id="final">
+    <h2>All Done!</h2>
+    <div id="summary"></div>
+    <div style="margin:18px 0"></div>
+    <div class="certificate" id="cert">
+      <h3>Certificate of Awesome Learning</h3>
+      <p>This certifies that</p>
+      <div class="name" id="certName">Student</div>
+      <p>successfully completed the <strong>Water Cycle</strong> lesson.</p>
+      <div class="scoretag" id="certScore">Score: 0/0</div>
+      <p style="margin-top:12px">Great job! You’re ready for the next lesson. 🎉</p>
+    </div>
+    <div class="center hide-on-print" style="margin-top:14px">
+      <button onclick="window.print()">Print / Save Certificate</button>
+      <button class="secondary" onclick="location.reload()">Start Over</button>
+    </div>
+  </section>
+</main>
+
+<!-- Floating emojis -->
+<div class="float" style="--x:10vw;--dur:17s">💧</div>
+<div class="float" style="--x:25vw;--dur:22s">☁️</div>
+<div class="float" style="--x:42vw;--dur:18s">🌧️</div>
+<div class="float" style="--x:60vw;--dur:25s">☀️</div>
+<div class="float" style="--x:78vw;--dur:20s">💦</div>
+
+<script>
+// ---- SPA Navigation ----
+const screens=["welcome","concepts","quiz","drag","reflect","final"];
+const progress=document.getElementById('progress');
+function paintDots(cur){progress.innerHTML=''; screens.forEach((s,i)=>{const d=document.createElement('div'); d.className='dot'+(screens.indexOf(cur)===i?' active':''); progress.appendChild(d);});}
+function go(id){screens.forEach(s=>document.getElementById(s).classList.toggle('hide', s!==id)); paintDots(id)}
+paintDots('welcome');
+
+// Start
+const nameInput=document.getElementById('studentName');
+document.getElementById('startBtn').addEventListener('click',()=>{
+  if(!nameInput.value.trim()){alert('Please write your name 😊');return;}
+  go('concepts');
+});
+
+// Next buttons
+document.querySelectorAll('.next').forEach(b=>b.addEventListener('click',()=>{
+  if(!b.dataset.next) return;
+  go(b.dataset.next);
+}));
+
+// ---- Sounds (no files) ----
+let ctx; 
+function beep(type='ok'){
+  if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  o.type='sine'; o.frequency.value=(type==='ok'?880:240);
+  g.gain.value=0.001; const now=ctx.currentTime;
+  g.gain.exponentialRampToValueAtTime(0.08,now+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,now+0.25);
+  o.start(); o.stop(now+0.26);
+}
+
+// ---- Quiz ----
+const quizData=[
+  {q:"Which step happens when water turns into gas and rises?",
+   choices:["Evaporation","Condensation","Collection"], a:0, hint:"Think about warm water going up."},
+  {q:"Clouds are made when water vapor cools. What is this called?",
+   choices:["Precipitation","Condensation","Evaporation"], a:1, hint:"Cool ➜ tiny drops in clouds."},
+  {q:"Rain, snow, or hail falling from clouds is...",
+   choices:["Collection","Precipitation","Sun/Heat"], a:1, hint:"It falls from the sky."},
+  {q:"Where does water gather before the cycle starts again?",
+   choices:["Mountains","Collection","Wind"], a:1, hint:"Think oceans, lakes, and rivers."}
+];
+let quizScore=0; const quizBox=document.getElementById('quizBox');
+function renderQuiz(){
+  quizBox.innerHTML='';
+  quizData.forEach((it,idx)=>{
+    const wrap=document.createElement('div'); wrap.className='q';
+    wrap.innerHTML=`<strong>Q${idx+1}.</strong> ${it.q}`;
+    const list=document.createElement('div'); list.className='choices';
+    it.choices.forEach((c,i)=>{
+      const bt=document.createElement('div'); bt.className='choice'; bt.textContent=c;
+      bt.addEventListener('click',()=>select(idx,i,bt));
+      list.appendChild(bt);
+    });
+    const hint=document.createElement('div'); hint.className='hint';
+    wrap.appendChild(list); wrap.appendChild(hint); quizBox.appendChild(wrap);
+  });
+}
+function select(qIndex, choiceIndex, el){
+  const correct=quizData[qIndex].a===choiceIndex;
+  const parent=el.parentElement; if(parent.dataset.done) return; parent.dataset.done=true;
+  [...parent.children].forEach(c=>c.classList.add('wrong'));
+  el.classList.remove('wrong'); el.classList.add(correct?'correct':'wrong');
+  const hint=parent.nextSibling;
+  if(correct){quizScore++; hint.textContent='Nice! ✅'; beep('ok');}
+  else{hint.textContent='Hint: '+quizData[qIndex].hint; beep('bad');}
+}
+renderQuiz();
+
+// ---- Drag & Drop ----
+const labels=["Evaporation","Condensation","Precipitation","Collection","Sun/Heat"];
+const bank=document.getElementById('bank');
+function renderBank(){
+  bank.innerHTML='';
+  labels.forEach(text=>{
+    const t=document.createElement('div');
+    t.className='tag'; t.textContent=text; t.draggable=true;
+    t.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain', text);});
+    bank.appendChild(t);
+  });
+}
+renderBank();
+
+document.querySelectorAll('.dropzone').forEach(z=>{
+  z.addEventListener('dragover',e=>{e.preventDefault(); z.classList.add('hover');});
+  z.addEventListener('dragleave',()=>z.classList.remove('hover'));
+  z.addEventListener('drop',e=>{
+    e.preventDefault(); z.classList.remove('hover');
+    if(z.dataset.locked) return;
+    const dragged=e.dataTransfer.getData('text/plain');
+    const good=(dragged===z.dataset.accept);
+    if(good){
+      z.textContent=dragged; z.classList.add('filled'); z.dataset.locked='1'; beep('ok');
+      // disable the tag
+      const tag=[...bank.children].find(t=>t.textContent===dragged);
+      if(tag){ tag.draggable=false; tag.style.opacity=.5; tag.style.textDecoration='line-through'; }
+    }else{
+      beep('bad'); alert('Try again! Match each word to the best spot.');
+    }
+  });
+});
+
+// Reset drag labels
+document.getElementById('resetDrag').addEventListener('click',()=>{
+  document.querySelectorAll('.dropzone').forEach(z=>{
+    z.textContent='Drop here'; z.classList.remove('filled'); delete z.dataset.locked;
+  });
+  renderBank();
+});
+
+// ---- Final summary / certificate ----
+function buildSummary(){
+  const name=(nameInput.value.trim()||'Student');
+  const totalQ=quizData.length;
+  let filled=0; document.querySelectorAll('.dropzone').forEach(z=>{if(z.dataset.locked) filled++;});
+  const dragTotal=5; const dragScore=filled; const total=quizScore+dragScore;
+  document.getElementById('summary').innerHTML=`
+    <p><strong>${name}</strong>, here is your score:</p>
+    <ul>
+      <li>Quiz: ${quizScore}/${totalQ}</li>
+      <li>Drag & Drop: ${dragScore}/${dragTotal}</li>
+    </ul>
+    <p><em>Reflection saved:</em> ${document.getElementById('reflection').value? 'Yes ✅':'No (optional)'}</p>
+    <p><strong>Great job! You’re ready for the next lesson. 🎉</strong></p>`;
+  document.getElementById('certName').textContent=name;
+  document.getElementById('certScore').textContent=`Score: ${total}/${totalQ+dragTotal}`;
+}
+document.getElementById('finishBtn').addEventListener('click', buildSummary);
+</script>
+</body>
+</html>
